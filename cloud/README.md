@@ -51,7 +51,21 @@ NEXT_PUBLIC_CLOUD_URL=https://9router.your-subdomain.workers.dev
 
 See `migrations/0001_init.sql` — table `machines (machineId, data, updatedAt)`.
 
-## Notes
+## Cloudflare Workers Builds (Git deploy)
 
-- `open-sse` is linked via `file:../open-sse` (workspace package.json).
-- `@/lib/usageDb.js` is aliased to `src/stubs/usageDb.js` in `wrangler.toml`.
+Workers Builds defaults to the **repo root**. A root `wrangler.toml` points at `cloud/src/index.js`
+so `npx wrangler deploy` works without changing dashboard settings.
+
+Recommended dashboard settings (Worker → Settings → Build):
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `cloud` *(preferred)* **or** empty/`/` with the root `wrangler.toml` |
+| Build command | `npm install` |
+| Deploy command | `npx wrangler deploy` |
+| Non-production deploy | `npx wrangler versions upload` |
+
+> Do **not** use Bun as the package manager for Workers Builds.
+
+If D1/KV IDs in `wrangler.toml` are still placeholders, bind `DB` / `KV` on the Worker in the
+Cloudflare dashboard (or run `npm run cloud:setup` and commit the real IDs).
