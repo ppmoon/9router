@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "open-sse": ["../open-sse"],
+      "open-sse/*": ["../open-sse/*"],
+      "@/lib/usageDb.js": ["./src/stubs/usageDb.js"],
+      "@/lib/usageDb": ["./src/stubs/usageDb.js"],
+      "@/lib/db/*": ["./src/stubs/db/*"],
+      "@/lib/db": ["./src/stubs/db/index.js"],
+      "@/*": ["./src/stubs/app-shim/*"]
+    },
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ESNext"
+  }
+}

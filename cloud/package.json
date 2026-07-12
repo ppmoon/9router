@@ -1,0 +1,29 @@
+{
+  "name": "9router-cloud",
+  "version": "0.2.14",
+  "private": true,
+  "type": "module",
+  "description": "9Router Cloud Worker — Cloudflare Worker + D1 (Node/wrangler only)",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "predev": "node ./scripts/ensure-node.mjs",
+    "dev": "wrangler dev",
+    "dev:remote": "node ./scripts/ensure-node.mjs && wrangler dev --remote",
+    "predeploy": "node ./scripts/ensure-node.mjs",
+    "deploy": "wrangler deploy",
+    "d1:create": "node ./scripts/ensure-node.mjs && wrangler d1 create proxy-db",
+    "d1:migrate:local": "node ./scripts/ensure-node.mjs && wrangler d1 execute proxy-db --local --file=./migrations/0001_init.sql",
+    "d1:migrate:remote": "node ./scripts/ensure-node.mjs && wrangler d1 execute proxy-db --remote --file=./migrations/0001_init.sql",
+    "kv:create": "node ./scripts/ensure-node.mjs && wrangler kv namespace create KV",
+    "setup:d1": "node ./scripts/setup-d1.mjs",
+    "login": "node ./scripts/ensure-node.mjs && wrangler login"
+  },
+  "dependencies": {
+    "open-sse": "file:../open-sse"
+  },
+  "devDependencies": {
+    "wrangler": "^3.114.0"
+  }
+}

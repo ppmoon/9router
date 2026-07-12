@@ -17,6 +17,7 @@ import { getMitmStatus, startMitm, loadEncryptedPassword, initDbHooks, restoreTo
 import { startQuotaAutoPing } from "@/shared/services/quotaAutoPing";
 import { syncToJson as syncMitmAliasCache } from "@/lib/mitmAliasCache";
 import { killAllBridges } from "@/lib/mcp/stdioSseBridge";
+import { ensureCloudSyncInitialized } from "@/lib/initCloudSync";
 
 // Inject correct paths and DB hooks into manager.js (CJS) from ESM context
 (function bootstrapMitm() {
@@ -107,6 +108,9 @@ async function runHeavyStartup() {
   startNetworkMonitor();
   autoStartMitm();
   startQuotaAutoPing();
+  ensureCloudSyncInitialized().catch((e) =>
+    console.log("[InitApp] Cloud sync init skipped:", e?.message || e)
+  );
 }
 
 async function autoStartMitm() {

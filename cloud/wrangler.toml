@@ -1,0 +1,38 @@
+name = "9router"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+# Force path resolution from cloud/jsconfig.json (not the repo-root Next.js map).
+tsconfig = "./jsconfig.json"
+
+# Keep Worker bundle off the Next.js / Node SQLite / CLI OAuth stack.
+[alias]
+"@/lib/usageDb.js" = "./src/stubs/usageDb.js"
+"@/lib/usageDb" = "./src/stubs/usageDb.js"
+"@/lib/db/index.js" = "./src/stubs/db/index.js"
+"@/lib/db" = "./src/stubs/db/index.js"
+"@/lib/oauth/services/qoder" = "./src/stubs/oauth/providers.js"
+"@/lib/oauth/services/qoder.js" = "./src/stubs/oauth/providers.js"
+"../../../src/lib/oauth/kiroExternalIdp.js" = "./src/stubs/oauth/kiroExternalIdp.js"
+"../../../src/lib/oauth/services/xai.js" = "./src/stubs/oauth/xai.js"
+"../../../src/lib/oauth/providers.js" = "./src/stubs/oauth/providers.js"
+"undici" = "./src/stubs/undici.js"
+"node:dns/promises" = "./src/stubs/dnsPromises.js"
+"node:sqlite" = "./src/stubs/empty.js"
+"bun:sqlite" = "./src/stubs/empty.js"
+"ora" = "./src/stubs/empty.js"
+"open" = "./src/stubs/empty.js"
+"cli-spinners" = "./src/stubs/empty.js"
+
+# Paste IDs from `npm run setup:d1` (or set via CLOUDFLARE_* env then re-run setup).
+# Local `wrangler dev` works with placeholder IDs; remote deploy needs real ones.
+[[kv_namespaces]]
+binding = "KV"
+id = "YOUR_KV_NAMESPACE_ID"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "proxy-db"
+database_id = "YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
