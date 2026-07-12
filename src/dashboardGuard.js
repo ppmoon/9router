@@ -56,6 +56,7 @@ const PROTECTED_API_PATHS = [
   "/api/usage",
   "/api/oauth",
   "/api/cloud",
+  "/api/sync",
   "/api/media-providers",
   "/api/pricing",
   "/api/tags",

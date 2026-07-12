@@ -1,0 +1,11 @@
+{
+  "name": "open-sse",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Provider-agnostic SSE routing/translation engine (workspace package for cloud worker)",
+  "exports": {
+    ".": "./index.js",
+    "./*": "./*"
+  }
+}

@@ -13,19 +13,33 @@ import { MEMORY_CONFIG } from "../config/runtimeConfig.js";
 
 // Runtime storage: Key = connectionId, Value = { sessionId, lastUsed }
 const runtimeSessionStore = new Map();
+// Conversation-stable session store: Key = hash(scope+assistant text), Value = { sessionId, lastUsed }
+const assistantSessionStore = new Map();
 
-// Periodically evict entries that haven't been used within TTL
-const cleanupInterval = setInterval(() => {
-    const now = Date.now();
-    for (const [key, entry] of runtimeSessionStore) {
-        if (now - entry.lastUsed > MEMORY_CONFIG.sessionTtlMs) {
-            runtimeSessionStore.delete(key);
+// Lazy timers — Cloudflare Workers forbid setInterval at module top-level.
+let cleanupInterval = null;
+let assistantCleanup = null;
+
+function ensureSessionCleanupTimers() {
+    if (cleanupInterval) return;
+    cleanupInterval = setInterval(() => {
+        const now = Date.now();
+        for (const [key, entry] of runtimeSessionStore) {
+            if (now - entry.lastUsed > MEMORY_CONFIG.sessionTtlMs) {
+                runtimeSessionStore.delete(key);
+            }
         }
-    }
-}, MEMORY_CONFIG.sessionCleanupIntervalMs);
+    }, MEMORY_CONFIG.sessionCleanupIntervalMs);
+    if (cleanupInterval.unref) cleanupInterval.unref();
 
-// Allow Node.js to exit even if interval is still active
-if (cleanupInterval.unref) cleanupInterval.unref();
+    assistantCleanup = setInterval(() => {
+        const now = Date.now();
+        for (const [key, entry] of assistantSessionStore) {
+            if (now - entry.lastUsed > MEMORY_CONFIG.sessionTtlMs) assistantSessionStore.delete(key);
+        }
+    }, MEMORY_CONFIG.sessionCleanupIntervalMs);
+    if (assistantCleanup.unref) assistantCleanup.unref();
+}
 
 /**
  * Get or create a session ID for the given connection.
@@ -42,6 +56,7 @@ if (cleanupInterval.unref) cleanupInterval.unref();
  * @returns {string} A stable session ID string matching binary format
  */
 export function deriveSessionId(connectionId) {
+    ensureSessionCleanupTimers();
     if (!connectionId) {
         return generateBinaryStyleId();
     }
@@ -82,8 +97,6 @@ export function clearSessionStore() {
     assistantSessionStore.clear();
 }
 
-// Conversation-stable session store: Key = hash(scope+assistant text), Value = { sessionId, lastUsed }
-const assistantSessionStore = new Map();
 const ASSISTANT_MIN_LEN = 50;
 const ASSISTANT_CAP_LEN = 50;
 const MAX_ASSISTANT_SESSIONS = 5000;
@@ -167,6 +180,7 @@ function accumulateAssistantText(body) {
 
 // Stable session id keyed on accumulated assistant text (avoids collision on identical first user prompt)
 function assistantTextSessionId(scope, body) {
+    ensureSessionCleanupTimers();
     const text = accumulateAssistantText(body);
     if (text.length < ASSISTANT_MIN_LEN) return null;
     const hash = sha16(`${scope}:${text.slice(0, ASSISTANT_CAP_LEN)}`);
@@ -220,12 +234,3 @@ export function toNumericSessionId(sessionId) {
     const n = h.readBigUInt64BE(0) & 0x7fffffffffffffffn;
     return `-${n.toString()}`;
 }
-
-// Cleanup expired assistant-session entries
-const assistantCleanup = setInterval(() => {
-    const now = Date.now();
-    for (const [key, entry] of assistantSessionStore) {
-        if (now - entry.lastUsed > MEMORY_CONFIG.sessionTtlMs) assistantSessionStore.delete(key);
-    }
-}, MEMORY_CONFIG.sessionCleanupIntervalMs);
-if (assistantCleanup.unref) assistantCleanup.unref();

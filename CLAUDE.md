@@ -10,7 +10,7 @@ Two published artifacts live in this one repo:
 - The **dashboard + gateway** (root `package.json`, `9router-app`) — the Next.js server that does the actual routing.
 - The **CLI launcher** (`cli/`, published to npm as `9router`) — a separate package that installs/starts the server and manages the tray. It has its own `package.json`, version, and build.
 
-The code lives in `src/` (Next.js app + dashboard/compat APIs), `open-sse/` (the provider-agnostic routing/translation engine), `cli/` (the launcher package), and `tests/`.
+The code lives in `src/` (Next.js app + dashboard/compat APIs), `open-sse/` (the provider-agnostic routing/translation engine), `cli/` (the launcher package), `cloud/` (optional Cloudflare Worker + D1 edge proxy), and `tests/`.
 
 ## Commands
 
@@ -24,6 +24,16 @@ npm run build && PORT=20128 HOSTNAME=0.0.0.0 npm run start           # productio
 - Bun variants: `npm run dev:bun` / `build:bun` / `start:bun`.
 - Default runtime port is **20128** (dashboard at `/dashboard`, API at `/v1`).
 - Lint: `npx eslint .` (config `eslint.config.mjs`, extends `eslint-config-next`).
+
+Cloudflare Worker + D1 (`cloud/` — **Node only**, not Bun):
+```bash
+cd cloud && npm install
+npm run login                 # wrangler login
+npm run setup:d1              # create KV+D1, write IDs into wrangler.toml, migrate remote
+npm run d1:migrate:local && npm run dev
+# from root: npm run cloud:dev / cloud:deploy / cloud:setup
+```
+> Wrangler/workerd often fail under Bun. Scripts call `cloud/scripts/ensure-node.mjs` and exit if `process.versions.bun` is set.
 
 CLI package (`cli/`):
 ```bash

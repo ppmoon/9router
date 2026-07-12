@@ -1,0 +1,34 @@
+# Cloudflare Workers Builds runs from the repo root by default.
+# Worker source lives under cloud/; keep cloud/wrangler.toml for local `cd cloud` workflows.
+name = "9router"
+main = "cloud/src/index.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+tsconfig = "./cloud/jsconfig.json"
+
+[alias]
+"@/lib/usageDb.js" = "./cloud/src/stubs/usageDb.js"
+"@/lib/usageDb" = "./cloud/src/stubs/usageDb.js"
+"@/lib/db/index.js" = "./cloud/src/stubs/db/index.js"
+"@/lib/db" = "./cloud/src/stubs/db/index.js"
+"@/lib/oauth/services/qoder" = "./cloud/src/stubs/oauth/providers.js"
+"@/lib/oauth/services/qoder.js" = "./cloud/src/stubs/oauth/providers.js"
+"../../../src/lib/oauth/kiroExternalIdp.js" = "./cloud/src/stubs/oauth/kiroExternalIdp.js"
+"../../../src/lib/oauth/services/xai.js" = "./cloud/src/stubs/oauth/xai.js"
+"../../../src/lib/oauth/providers.js" = "./cloud/src/stubs/oauth/providers.js"
+"undici" = "./cloud/src/stubs/undici.js"
+"node:dns/promises" = "./cloud/src/stubs/dnsPromises.js"
+"node:sqlite" = "./cloud/src/stubs/empty.js"
+"bun:sqlite" = "./cloud/src/stubs/empty.js"
+"ora" = "./cloud/src/stubs/empty.js"
+"open" = "./cloud/src/stubs/empty.js"
+"cli-spinners" = "./cloud/src/stubs/empty.js"
+
+# D1 is required (machines table). Placeholder is replaced on Workers Builds by
+# scripts/cf-prepare-bindings.mjs (or set CLOUDFLARE_D1_DATABASE_ID / run npm run cloud:setup).
+# KV was removed — the Worker does not use env.KV.
+[[d1_databases]]
+binding = "DB"
+database_name = "proxy-db"
+database_id = "YOUR_D1_DATABASE_ID"
+migrations_dir = "cloud/migrations"
