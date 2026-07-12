@@ -60,7 +60,9 @@ PUBLIC.md
 Thanks.md
 PUBLIC.en.md
 PR/*
-package-lock.json
+# Keep root package-lock so Cloudflare Workers Builds prefers npm over Bun.
+# (Bun was auto-selected when no lockfile existed and blocked postinstall hooks.)
+# package-lock.json
 
 
 #Ignore vscode AI rules

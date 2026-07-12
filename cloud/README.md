@@ -61,11 +61,11 @@ Recommended dashboard settings (Worker → Settings → Build):
 | Setting | Value |
 | --- | --- |
 | Root directory | `cloud` *(preferred)* **or** empty/`/` with the root `wrangler.toml` |
-| Build command | `npm install` |
-| Deploy command | `npx wrangler deploy` |
+| Build command | *(empty)* — `postinstall` wraps wrangler on Workers CI |
+| Deploy command | `npx wrangler deploy` *(or `npm run workers:deploy`)* |
 | Non-production deploy | `npx wrangler versions upload` |
+| Build variable (optional) | `CLOUDFLARE_D1_DATABASE_ID=<uuid>` |
 
-> Do **not** use Bun as the package manager for Workers Builds.
+> Workers Builds was picking **Bun** when no lockfile is present. Prefer npm (`packageManager` is set). Do **not** use Bun for this Worker.
 
-If D1/KV IDs in `wrangler.toml` are still placeholders, bind `DB` / `KV` on the Worker in the
-Cloudflare dashboard (or run `npm run cloud:setup` and commit the real IDs).
+> Deploy failed previously with `KV namespace 'YOUR_KV_NAMESPACE_ID' is not valid` — **KV was removed** (unused). D1 placeholders are resolved automatically on CI via `scripts/cf-prepare-bindings.mjs`.

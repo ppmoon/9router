@@ -24,12 +24,9 @@ tsconfig = "./cloud/jsconfig.json"
 "open" = "./cloud/src/stubs/empty.js"
 "cli-spinners" = "./cloud/src/stubs/empty.js"
 
-# Prefer real IDs from `npm run cloud:setup`, or bind D1/KV in the Cloudflare dashboard.
-# Workers Builds can also use dashboard bindings when IDs below are placeholders.
-[[kv_namespaces]]
-binding = "KV"
-id = "YOUR_KV_NAMESPACE_ID"
-
+# D1 is required (machines table). Placeholder is replaced on Workers Builds by
+# scripts/cf-prepare-bindings.mjs (or set CLOUDFLARE_D1_DATABASE_ID / run npm run cloud:setup).
+# KV was removed — the Worker does not use env.KV.
 [[d1_databases]]
 binding = "DB"
 database_name = "proxy-db"

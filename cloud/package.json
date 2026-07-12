@@ -16,7 +16,6 @@
     "d1:create": "node ./scripts/ensure-node.mjs && wrangler d1 create proxy-db",
     "d1:migrate:local": "node ./scripts/ensure-node.mjs && wrangler d1 execute proxy-db --local --file=./migrations/0001_init.sql",
     "d1:migrate:remote": "node ./scripts/ensure-node.mjs && wrangler d1 execute proxy-db --remote --file=./migrations/0001_init.sql",
-    "kv:create": "node ./scripts/ensure-node.mjs && wrangler kv namespace create KV",
     "setup:d1": "node ./scripts/setup-d1.mjs",
     "login": "node ./scripts/ensure-node.mjs && wrangler login"
   },

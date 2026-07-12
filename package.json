@@ -14,11 +14,13 @@
     "cloud:dev": "npm --prefix cloud run dev",
     "cloud:deploy": "npm --prefix cloud run deploy",
     "cloud:setup": "npm --prefix cloud run setup:d1",
-    "workers:deploy": "npx wrangler deploy",
-    "workers:upload": "npx wrangler versions upload",
+    "workers:deploy": "node scripts/cf-prepare-bindings.mjs && npx wrangler deploy",
+    "workers:upload": "node scripts/cf-prepare-bindings.mjs && npx wrangler versions upload",
+    "postinstall": "node scripts/wrap-wrangler-for-ci.mjs",
     "cli:pack": "npm --prefix cli run pack:cli",
     "cli:publish": "npm --prefix cli run publish:cli"
   },
+  "packageManager": "npm@10.9.2",
   "dependencies": {
     "open-sse": "file:./open-sse",
     "@dnd-kit/core": "^6.3.1",

@@ -25,12 +25,7 @@ tsconfig = "./jsconfig.json"
 "open" = "./src/stubs/empty.js"
 "cli-spinners" = "./src/stubs/empty.js"
 
-# Paste IDs from `npm run setup:d1` (or set via CLOUDFLARE_* env then re-run setup).
-# Local `wrangler dev` works with placeholder IDs; remote deploy needs real ones.
-[[kv_namespaces]]
-binding = "KV"
-id = "YOUR_KV_NAMESPACE_ID"
-
+# D1 only (KV unused). Run `npm run setup:d1` or set CLOUDFLARE_D1_DATABASE_ID.
 [[d1_databases]]
 binding = "DB"
 database_name = "proxy-db"
